@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Misi Lingkunganku</title>
+<meta name="claude:search" content="Animasi interaktif tentang menjaga lingkungan sekitar. Penonton mengetuk sampah untuk membersihkan rumah, sekolah, dan taman, lalu menjawab kuis berskor dengan pembahasan.">
+<style>
+:root{--bg:#fff6d6;--card:#fff;--ink:#22304a;--ac:#e2542c;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151c2e;--card:#222c44;--ink:#f3f0e4;--ac:#ff8a63;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#151c2e;--card:#222c44;--ink:#f3f0e4;--ac:#ff8a63;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Trebuchet MS",sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+h1{margin:0 0 8px;font-size:1.8rem}
+canvas{width:100%;display:block;border-radius:16px;cursor:pointer;touch-action:manipulation}
+#info{background:var(--card);border-radius:16px;padding:14px;margin-top:12px}
+button{font:inherit;padding:10px 18px;border:2px solid var(--ac);border-radius:14px;background:none;color:var(--ink);cursor:pointer;margin:6px 6px 0 0}
+#info.kuis button{display:block;width:100%;text-align:left}
+button.benar{background:#267a46;color:#fff}button.salah{background:#b23a32;color:#fff}
+</style>
+</head>
+<body>
+<main>
+<h1>Misi Lingkunganku</h1>
+<canvas id="c" width="760" height="400" aria-label="Animasi lingkungan. Ketuk sampah untuk memungutnya."></canvas>
+<div id="info" aria-live="polite"></div>
+</main>
+<script>
+const g=document.getElementById('c').getContext('2d'),C=g.canvas,info=document.getElementById('info');
+const L=[['Di rumah','Buang sampah pada tempatnya dan matikan lampu atau keran jika tidak dipakai.'],['Di sekolah','Pisahkan sampah: sisa makanan termasuk organik, botol plastik termasuk anorganik.'],['Di taman','Tanaman memberi keteduhan. Rawat, siram, dan jangan dipetik sembarangan.']];
+const K=[['Sampah mana yang termasuk organik?',['Botol plastik','Kulit pisang','Kaleng'],1,'Kulit pisang berasal dari makhluk hidup dan mudah terurai.'],
+['Apa yang dilakukan setelah mencuci tangan?',['Menutup keran','Membiarkan air mengalir','Membuka keran lain'],0,'Menutup keran menghemat air bersih.'],
+['Mengapa selokan tidak boleh diisi sampah?',['Airnya jadi lebih jernih','Ikan jadi gemuk','Air tersumbat dan bisa banjir'],2,'Sampah menghalangi aliran air, terutama saat hujan.'],
+['Manfaat pohon di sekitar kita adalah...',['Menambah asap','Memberi teduh dan menghasilkan oksigen','Membuat udara panas'],1,'Pohon menaungi dan menghasilkan oksigen saat berfotosintesis.'],
+['Botol bekas sebaiknya...',['Dipakai ulang atau didaur ulang','Dibakar','Dibuang ke sungai'],0,'Memakai ulang mengurangi sampah. Membakar plastik menghasilkan asap beracun.']];
+let n=0,t=0,sisa=[],poin=0,no=0,skor=0,pop=[];
+function r(x,y,w,h,f){g.fillStyle=f;g.fillRect(x,y,w,h)}
+function o(x,y,d,f){g.fillStyle=f;g.beginPath();g.arc(x,y,d,0,7);g.fill()}
+function p(f,...q){g.fillStyle=f;g.beginPath();q.forEach((a,i)=>i?g.lineTo(...a):g.moveTo(...a));g.fill()}
+function tulis(s,x,y,f,u){g.fillStyle=f;g.font=`bold ${u}px Trebuchet MS,sans-serif`;g.textAlign='center';g.fillText(s,x,y)}
+function pohon(x,y){r(x-7,y-70,14,70,'#7a5034');const s=Math.sin(t*1.5+x)*4;o(x+s,y-95,42,'#2f8a4c');o(x-28+s,y-72,28,'#3a9c58');o(x+28+s,y-72,28,'#3a9c58')}
+function anak(x){const s=Math.sin(t*6)*8;o(x,258,15,'#9a6744');r(x-14,273,28,38,'#e2542c');g.strokeStyle='#22304a';g.lineWidth=8;g.beginPath();g.moveTo(x-6,308);g.lineTo(x-6-s,338);g.moveTo(x+6,308);g.lineTo(x+6+s,338);g.stroke()}
+function gambar(){
+r(0,0,760,400,'#9fdcf2');o(680,65,32+Math.sin(t*2)*2,'#ffd23f');
+for(let i=0;i<3;i++){const x=(i*290+t*20)%880-60;o(x,70,20,'#fff');o(x+25,62,27,'#fff');o(x+52,70,20,'#fff')}
+r(0,260,760,140,'#80bd57');r(0,335,760,30,'#d9c7a0');
+if(n==0){r(90,170,180,130,'#f4b860');p('#b8432f',[70,175],[180,95],[290,175]);r(160,230,40,70,'#6b472e');r(110,200,36,32,'#fff6b0');r(215,200,36,32,'#fff6b0');pohon(620,300)}
+if(n==1){r(120,150,360,150,'#f7eed5');p('#c4503c',[100,155],[300,90],[500,155]);for(let x=145;x<460;x+=65)r(x,190,35,40,'#5b8fc7');tulis('SEKOLAH',300,175,'#22304a',20);[['#2f8a4c','Organik'],['#e8a317','Anorganik']].forEach(([f,s],i)=>{const x=540+i*95;r(x,250,70,75,f);r(x-4,242,78,10,f);tulis(s,x+35,295,'#fff',13)})}
+if(n==2){pohon(110,310);pohon(380,285);pohon(650,310);for(let x=40;x<760;x+=60){r(x,375,3,18,'#2f6b3a');o(x+1,373,8,x%120?'#ff6b8a':'#fff')}for(let i=0;i<3;i++){const x=200+i*170+Math.sin(t+i)*60,y=170+Math.cos(t*2+i)*30,w=4+Math.abs(Math.sin(t*9))*7;o(x-w,y,w,'#b05cc9');o(x+w,y,w,'#b05cc9')}}
+anak((t*55)%840-40);
+sisa.forEach((s,i)=>{const y=s[1]+Math.sin(t*3+i)*3;o(s[0],y,23,'#ffffffcc');if(i%2){r(s[0]-6,y-10,12,24,'#3b82c4');r(s[0]-3,y-16,6,6,'#e2542c')}else p('#d9a514',[s[0]-14,y+10],[s[0],y-14],[s[0]+4,y],[s[0]+15,y+8],[s[0],y+2])});
+pop=pop.filter(q=>t-q[2]<1);pop.forEach(q=>tulis('+10',q[0],q[1]-(t-q[2])*50,'#22304a',24));
+r(12,12,230,36,'#22304acc');tulis(`Poin ${poin} · Sampah ${sisa.length}`,127,36,'#fff',17)}
+function tombol(s,f){const b=document.createElement('button');b.textContent=s;b.onclick=f;info.append(b);return b}
+function teks(tag,s){const e=document.createElement(tag);e.textContent=s;info.append(e)}
+function adegan(i){n=i;sisa=[[90,355],[250,330],[430,370],[570,345],[700,365]].map(([x,y])=>[x+i*13,y]);info.className='';info.innerHTML='';teks('strong',L[i][0]);teks('p',L[i][1]);teks('p','Ketuk semua sampah untuk melanjutkan.')}
+function selesaiAdegan(){teks('p','Area ini sudah bersih!');tombol(n<2?'Ke tempat berikutnya':'Mulai kuis',()=>n<2?adegan(n+1):(no=skor=0,kuis()))}
+C.onclick=e=>{const b=C.getBoundingClientRect(),x=(e.clientX-b.left)*760/b.width,y=(e.clientY-b.top)*400/b.height;const i=sisa.findIndex(s=>Math.hypot(s[0]-x,s[1]-y)<34);if(i<0)return;pop.push([...sisa[i],t]);sisa.splice(i,1);poin+=10;if(!sisa.length)selesaiAdegan()};
+function kuis(){const[q,pil,benar,why]=K[no];info.className='kuis';info.innerHTML='';teks('p',`Soal ${no+1} dari ${K.length}`);teks('strong',q);let sudah=false;
+const tb=pil.map((s,i)=>tombol(s,()=>{if(sudah)return;sudah=true;if(i==benar)skor++;else tb[i].className='salah';tb[benar].className='benar';teks('p',(i==benar?'Benar! ':'Belum tepat. ')+why);tombol(no<K.length-1?'Soal berikutnya':'Lihat nilai',()=>++no<K.length?kuis():hasil())}))}
+function hasil(){info.innerHTML='';teks('strong',`Nilai kuis: ${skor*20}`);teks('p',skor==5?'Hebat, kamu Penjaga Lingkungan!':'Bagus, coba lagi untuk meraih nilai 100.');tombol('Ulangi kuis',()=>{no=skor=0;kuis()});tombol('Main dari awal',()=>{poin=0;adegan(0)})}
+function loop(m){t=m/1000;gambar();requestAnimationFrame(loop)}
+adegan(0);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
